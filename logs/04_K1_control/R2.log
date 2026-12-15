@@ -1,0 +1,81 @@
+# Эксперимент NET25-004: фильтрация по AS-PATH против случайной подмены источника
+# Дата проведения: 08.12.2026, лабораторный стенд РГУ нефти и газа (НИУ) им. И.М. Губкина
+# Журнал очищен: убраны служебные сообщения %DNS-E-ERR, управляющие коды терминала,
+# недонабранные (автодополнение) и отклонённые CLI команды, хвост трассировки после 1-го хопа.
+# Вывод устройств не изменялся. Часы устройств не синхронизированы (NTP не настроен).
+# Устройство: R2 — Eltex ESR-15R (AS 65002), проверяющий маршрутизатор с фильтром AS-PATH
+# Группа: 04_K1_control
+# Контроль K1: фильтр включён, искажения нет — легитимные пути должны приниматься
+
+=== Включение фильтра: NET25-FROM-R1/R3 in ===
+R2# configure
+R2(config)# router bgp 65002
+R2(config-bgp)# neighbor 10.0.12.1
+R2(config-bgp-neighbor)# address-family ipv4 unicast
+R2(config-bgp-neighbor-af)# route-map NET25-FROM-R1 in
+                            ex
+R2(config-bgp-neighbor)# ex
+R2(config-bgp)# neighbor 10.0.23.2
+R2(config-bgp-neighbor)# address-family ipv4 unicast
+R2(config-bgp-neighbor-af)# route-map NET25-FROM-R3 in
+R2(config-bgp-neighbor-af)# ex
+R2(config-bgp-neighbor)# ex
+R2(config-bgp)# ex
+R2(config)# exit
+Warning: you have uncommitted configuration changes.
+R2# show configuration changes
+  router bgp 65002
+    neighbor 10.0.12.1
+      address-family ipv4 unicast
++       route-map NET25-FROM-R1 in
+    neighbor 10.0.23.2
+      address-family ipv4 unicast
++       route-map NET25-FROM-R3 in
+R2# commit
+Configuration has been successfully applied and saved to flash. Commit timer started, changes will be reverted in 600 seconds.
+R2# confirm
+Configuration has been confirmed. Commit timer canceled.
+R2# clear bgp soft
+restarted
+
+=== K1-1 | prepend: — ===
+R2# show bgp summary
+2000-01-06 20:46:35
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           266          113          00,01:35:27   2              2
+  10.0.23.2                65003           194          225          00,01:35:26   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 i
+*  u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i
+
+=== K1-2 | prepend: — ===
+R2# show bgp summary
+2000-01-06 20:49:15
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           276          116          00,01:38:07   2              2
+  10.0.23.2                65003           200          231          00,01:38:06   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 i
+*  u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i

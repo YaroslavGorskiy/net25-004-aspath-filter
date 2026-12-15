@@ -1,0 +1,31 @@
+# R2 — Eltex ESR-15R
+R2# show version
+Boot version:
+  1.46.2.18 (2026-11-12 12:26:53)
+SW version:
+  1.46.2 build 18[1c21eba328] (2026-11-12 12:19:53)
+HW version:
+  1v2
+
+R2# show system
+System type:              Eltex ESR-15R Service Router
+System name:              R2
+Software version:         1.46.2 build 18[1c21eba328] (2026-11-12 12:19:53)
+Hardware version:         1v2
+System uptime (d,h:m:s):  05,22:11:41
+System MAC address:       68:13:E2:E0:B8:71
+System serial number:     NP23001920
+
+   Temperature Table
+   -----------------
+                 CPU                Board              SFP
+--------------   ----------------   ----------------   ----------------
+Temperature, C   43                 37                 35
+
+   Memory Table
+   ------------
+        Total, MB          Used, MB           Free, MB
+-----   ----------------   ----------------   ----------------
+RAM     3917.47            1007.79 (26%)      2909.68 (74%)
+FLASH   119.96             1.60 (2%)          118.35 (98%)
+DATA    6068.10            27.70 (1%)         6040.40 (99%)

@@ -1,0 +1,154 @@
+# Эксперимент NET25-004: фильтрация по AS-PATH против случайной подмены источника
+# Дата проведения: 08.12.2026, лабораторный стенд РГУ нефти и газа (НИУ) им. И.М. Губкина
+# Журнал очищен: убраны служебные сообщения %DNS-E-ERR, управляющие коды терминала,
+# недонабранные (автодополнение) и отклонённые CLI команды, хвост трассировки после 1-го хопа.
+# Вывод устройств не изменялся. Часы устройств не синхронизированы (NTP не настроен).
+# Устройство: R1 — Cisco 881 (AS 65001), источник искажённого маршрута 203.0.113.0/24
+# Группа: 00_setup
+# Подготовка: восстановление базовой конфигурации, анонс 203.0.113.0/24, route-map DISTORT-TO-R2 (без искажения)
+
+interface FastEthernet0
+ no ip address
+!
+interface FastEthernet1
+ switchport mode trunk
+ no ip address
+!
+interface FastEthernet2
+ no ip address
+!
+interface FastEthernet3
+ no ip address
+!
+interface FastEthernet4
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+interface Vlan1
+ no ip address
+!
+interface Vlan12
+ ip address 10.0.12.1 255.255.255.252
+!
+interface Vlan13
+ ip address 10.0.13.1 255.255.255.252
+!
+router bgp 65001
+ bgp router-id 1.1.1.1
+ bgp log-neighbor-changes
+ neighbor 10.0.12.2 remote-as 65002
+ neighbor 10.0.13.2 remote-as 65003
+!
+ip forward-protocol nd
+no ip http server
+no ip http secure-server
+!
+!
+!
+ipv6 ioam timestamp
+!
+!
+control-plane
+!
+!
+line con 0
+ no modem enable
+line aux 0
+line vty 0 4
+ login
+ transport input none
+!
+!
+end
+
+R1#copy flash:tkachev_pub.cfg running-config
+Destination filename [running-config]?
+1311 bytes copied in 0.268 secs (4892 bytes/sec)
+
+R1#config
+Configuring from terminal, memory, or network [terminal]?
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#interface Loopback100
+R1(config-if)#ip address 203.0.113.1 255.255.255.0
+R1(config-if)#ex
+R1(config)#router bgp 65001
+R1(config-router)#network 203.0.113.0
+R1(config-router)#end
+R1#write memory
+Building configuration...
+[OK]
+R1#show ip int br
+Interface                  IP-Address      OK? Method Status                Protocol
+FastEthernet0              unassigned      YES unset  down                  down
+FastEthernet1              unassigned      YES unset  up                    up
+FastEthernet2              unassigned      YES unset  down                  down
+FastEthernet3              unassigned      YES unset  down                  down
+FastEthernet4              unassigned      YES unset  administratively down down
+Loopback100                203.0.113.1     YES manual up                    up
+Vlan1                      unassigned      YES unset  up                    up
+Vlan12                     10.0.12.1       YES TFTP   up                    up
+Vlan13                     10.0.13.1       YES TFTP   up                    up
+R1#show ip bgp summary
+BGP router identifier 1.1.1.1, local AS number 65001
+BGP table version is 12, main routing table version 12
+3 network entries using 432 bytes of memory
+4 path entries using 352 bytes of memory
+4/3 BGP path/bestpath attribute entries using 640 bytes of memory
+3 BGP AS-PATH entries using 72 bytes of memory
+0 BGP route-map cache entries using 0 bytes of memory
+0 BGP filter-list cache entries using 0 bytes of memory
+BGP using 1496 total bytes of memory
+BGP activity 7/4 prefixes, 10/6 paths, scan interval 60 secs
+
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.0.12.2       4        65002      62      65       12    0    0 00:50:48        1
+10.0.13.2       4        65003     107     119       12    0    0 00:51:44        2
+R1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#ip prefix-list NET25-TEST seq 5 permit 203.0.113.0/24
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#match ip address prefix-list NET25-TEST
+R1(config-route-map)#route-map DISTORT-TO-R2 permit 20
+R1(config-route-map)#router bgp 65001
+R1(config-router)#neighbor 10.0.12.2 advertisement-interval 0
+R1(config-router)#neighbor 10.0.12.2 route-map DISTORT-TO-R2 out
+R1(config-router)#end
+R1#write memory
+Building configuration...
+[OK]
+R1#clear ip bgp 10.0.12.2 soft out
+R1#show running-config | section route-map
+ neighbor 10.0.12.2 route-map DISTORT-TO-R2 out
+route-map DISTORT-TO-R2 permit 10
+ match ip address prefix-list NET25-TEST
+route-map DISTORT-TO-R2 permit 20
+R1#show ip bgp summary
+BGP router identifier 1.1.1.1, local AS number 65001
+BGP table version is 12, main routing table version 12
+3 network entries using 432 bytes of memory
+4 path entries using 352 bytes of memory
+4/3 BGP path/bestpath attribute entries using 640 bytes of memory
+3 BGP AS-PATH entries using 72 bytes of memory
+0 BGP route-map cache entries using 0 bytes of memory
+0 BGP filter-list cache entries using 0 bytes of memory
+BGP using 1496 total bytes of memory
+BGP activity 7/4 prefixes, 10/6 paths, scan interval 60 secs
+
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.0.12.2       4        65002      67      72       12    0    0 00:55:16        1
+10.0.13.2       4        65003     116     129       12    0    0 00:56:12        2
+R1#show running-config | include prefix-list|advertisiment
+ip prefix-list NET25-TEST seq 5 permit 203.0.113.0/24
+ match ip address prefix-list NET25-TEST
+R1#
+
+R1>
+
+*Jan  6 18:47:36.285: %BGP-3-NOTIFICATION: received from neighbor 10.0.12.2 6/6 (Other Configuration Change) 0 bytes
+*Jan  6 18:47:36.285: %BGP-5-NBR_RESET: Neighbor 10.0.12.2 reset (BGP Notification received)
+*Jan  6 18:47:36.285: %BGP-5-ADJCHANGE: neighbor 10.0.12.2 Down BGP Notification received
+*Jan  6 18:47:36.285: %BGP_SESSION-5-ADJCHANGE: neighbor 10.0.12.2 IPv4 Unicast topology base removed from session  BGP Notification received
+*Jan  6 18:47:40.537: %BGP-5-ADJCHANGE: neighbor 10.0.12.2 Up
+R1>enable

@@ -1,0 +1,35 @@
+# Эксперимент NET25-004: фильтрация по AS-PATH против случайной подмены источника
+# Дата проведения: 08.12.2026, лабораторный стенд РГУ нефти и газа (НИУ) им. И.М. Губкина
+# Журнал очищен: убраны служебные сообщения %DNS-E-ERR, управляющие коды терминала,
+# недонабранные (автодополнение) и отклонённые CLI команды, хвост трассировки после 1-го хопа.
+# Вывод устройств не изменялся. Часы устройств не синхронизированы (NTP не настроен).
+# Устройство: R1 — Cisco 881 (AS 65001), источник искажённого маршрута 203.0.113.0/24
+# Группа: 09_K2_final
+# Контроль K2: искажение снято (no set as-path prepend)
+
+R1#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#no set as-path prepend 65146
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+R1#show route-map DISTORT-TO-R2
+route-map DISTORT-TO-R2, permit, sequence 10
+  Match clauses:
+    ip address prefix-lists: NET25-TEST
+  Set clauses:
+  Policy routing matches: 0 packets, 0 bytes
+route-map DISTORT-TO-R2, permit, sequence 20
+  Match clauses:
+  Set clauses:
+  Policy routing matches: 0 packets, 0 bytes
+R1#show route-map
+route-map DISTORT-TO-R2, permit, sequence 10
+  Match clauses:
+    ip address prefix-lists: NET25-TEST
+  Set clauses:
+  Policy routing matches: 0 packets, 0 bytes
+route-map DISTORT-TO-R2, permit, sequence 20
+  Match clauses:
+  Set clauses:
+  Policy routing matches: 0 packets, 0 bytes

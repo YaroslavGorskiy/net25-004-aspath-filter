@@ -1,0 +1,185 @@
+# Эксперимент NET25-004: фильтрация по AS-PATH против случайной подмены источника
+# Дата проведения: 08.12.2026, лабораторный стенд РГУ нефти и газа (НИУ) им. И.М. Губкина
+# Журнал очищен: убраны служебные сообщения %DNS-E-ERR, управляющие коды терминала,
+# недонабранные (автодополнение) и отклонённые CLI команды, хвост трассировки после 1-го хопа.
+# Вывод устройств не изменялся. Часы устройств не синхронизированы (NTP не настроен).
+# Устройство: R1 — Cisco 881 (AS 65001), источник искажённого маршрута 203.0.113.0/24
+# Группа: 02_A_filter_off_single
+# Блок A: фильтр на R2 выключен, искажение — один дополнительный номер AS (20 повторов)
+
+=== A1 | prepend: 65038 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 65038
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A2 | prepend: 64683 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 64683
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A3 | prepend: 65204 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 65204
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A4 | prepend: 64544 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 64544
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A5 | prepend: 65063 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 65063
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A6 | prepend: 65372 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 65372
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A7 | prepend: 65206 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 65206
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A8 | prepend: 64885 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 64885
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 64836
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A9 | prepend: 64836 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 64885
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 64836
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A10 | prepend: 64632 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 64632
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A11 | prepend: 65146 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 65146
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A12 | prepend: 64970 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 64970
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A13 | prepend: 64751 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 64751
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A14 | prepend: 65130 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 65130
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A15 | prepend: 65045 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 65045
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A16 | prepend: 65055 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 65055
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A17 | prepend: 65128 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 65128
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A18 | prepend: 65397 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 65397
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 65175
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A19 | prepend: 65175 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 65397
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 65175
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out
+
+=== A20 | prepend: 65185 ===
+R1#config terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#set as-path prepend 65185
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out

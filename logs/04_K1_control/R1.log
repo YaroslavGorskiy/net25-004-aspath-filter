@@ -1,0 +1,16 @@
+# Эксперимент NET25-004: фильтрация по AS-PATH против случайной подмены источника
+# Дата проведения: 08.12.2026, лабораторный стенд РГУ нефти и газа (НИУ) им. И.М. Губкина
+# Журнал очищен: убраны служебные сообщения %DNS-E-ERR, управляющие коды терминала,
+# недонабранные (автодополнение) и отклонённые CLI команды, хвост трассировки после 1-го хопа.
+# Вывод устройств не изменялся. Часы устройств не синхронизированы (NTP не настроен).
+# Устройство: R1 — Cisco 881 (AS 65001), источник искажённого маршрута 203.0.113.0/24
+# Группа: 04_K1_control
+# Контроль K1: route-map DISTORT-TO-R2 без set as-path (искажения нет)
+
+R1#config ter
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#route-map DISTORT-TO-R2 permit 10
+R1(config-route-map)#match ip address prefix-list NET25-TEST
+R1(config-route-map)#route-map DISTORT-TO-R2 permit 20
+R1(config-route-map)#end
+R1#clear ip bgp 10.0.12.2 soft out

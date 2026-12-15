@@ -1,0 +1,6 @@
+# R3 — EcoRouter ER-116
+R3#show version
+EcoRouterOS version "3.2.6.2.22354-release-1f371d5-2026.02.23"
+Copyright (C) 2026 RDP Innovations Ltd. All rights reserved.
+Software baseline name: Rose
+Measurement system of data transmission EcoRouterOS/EcoBNGOS v1.0

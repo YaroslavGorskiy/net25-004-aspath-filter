@@ -1,0 +1,937 @@
+# Эксперимент NET25-004: фильтрация по AS-PATH против случайной подмены источника
+# Дата проведения: 08.12.2026, лабораторный стенд РГУ нефти и газа (НИУ) им. И.М. Губкина
+# Журнал очищен: убраны служебные сообщения %DNS-E-ERR, управляющие коды терминала,
+# недонабранные (автодополнение) и отклонённые CLI команды, хвост трассировки после 1-го хопа.
+# Вывод устройств не изменялся. Часы устройств не синхронизированы (NTP не настроен).
+# Устройство: R2 — Eltex ESR-15R (AS 65002), проверяющий маршрутизатор с фильтром AS-PATH
+# Группа: 03_B_filter_off_sequence
+# Блок B: фильтр на R2 выключен, искажение — последовательность номеров AS (20 повторов)
+
+=== B1 | prepend: 65099 65416 64960 ===
+R2# show bgp summary
+2000-01-07 00:10:59
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           845          346          00,04:59:51   2              2
+  10.0.23.2                65003           590          678          00,01:34:49   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:10:52] (64960i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 65099 65416 64960
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  2.099 ms  1.865 ms  1.766 ms
+
+=== B2 | prepend: 64890 64580 64570 65045 64723 ===
+R2# show bgp summary
+2000-01-07 00:12:05
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           850          347          00,05:00:57   2              2
+  10.0.23.2                65003           592          681          00,01:35:56   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:12:03] (64723i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 64890 64580 64570 65045 64723
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+
+=== B3 | prepend: 64643 65248 64849 64605 65384 ===
+R2# show bgp summary
+2000-01-07 00:12:45
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           854          348          00,05:01:37   2              2
+  10.0.23.2                65003           594          682          00,01:36:36   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:12:42] (65384i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 64643 65248 64849 64605 65384
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  2.229 ms  2.002 ms  1.895 ms
+
+=== B4 | prepend: 64969 65310 ===
+R2# show bgp summary
+2000-01-07 00:13:16
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           858          349          00,05:02:08   2              2
+  10.0.23.2                65003           595          683          00,01:37:07   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:13:14] (65310i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 64969 65310
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+
+=== B5 | prepend: 65122 65243 65188 64671 ===
+R2# show bgp summary
+2000-01-07 00:13:45
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           862          349          00,05:02:37   2              2
+  10.0.23.2                65003           596          685          00,01:37:36   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:13:43] (64671i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 65122 65243 65188 64671
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  0.652 ms  1.367 ms  1.261 ms
+
+=== B6 | prepend: 64690 64541 ===
+R2# show bgp summary
+2000-01-07 00:14:20
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           866          350          00,05:03:12   2              2
+  10.0.23.2                65003           597          686          00,01:38:11   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:14:18] (64541i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 64690 64541
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+
+=== B7 | prepend: 64859 64733 65263 ===
+R2# show bgp summary
+2000-01-07 00:14:51
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           870          350          00,05:03:43   2              2
+  10.0.23.2                65003           598          687          00,01:38:41   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:14:49] (65263i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 64859 64733 65263
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+
+=== B8 | prepend: 65361 64704 64600 ===
+R2# show bgp summary
+2000-01-07 00:15:12
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           874          351          00,05:04:04   2              2
+  10.0.23.2                65003           599          688          00,01:39:03   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:15:11] (64600i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 65361 64704 64600
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  1.645 ms  1.409 ms  2.384 ms
+
+=== B9 | prepend: 64543 64933 64773 ===
+R2# show bgp summary
+2000-01-07 00:15:53
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           878          352          00,05:04:45   2              2
+  10.0.23.2                65003           600          690          00,01:39:44   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:15:51] (64773i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 64543 64933 64773
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+
+=== B10 | prepend: 64518 65479 64789 ===
+R2# show bgp summary
+2000-01-07 00:16:21
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           882          352          00,05:05:13   2              2
+  10.0.23.2                65003           601          691          00,01:40:12   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:16:18] (64789i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 64518 65479 64789
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+
+=== B11 | prepend: 65459 64931 64847 64817 ===
+R2# show bgp summary
+2000-01-07 00:16:51
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           886          353          00,05:05:43   2              2
+  10.0.23.2                65003           602          692          00,01:40:42   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:16:49] (64817i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 65459 64931 64847 64817
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  2.009 ms  1.786 ms  1.638 ms
+
+=== B12 | prepend: 64660 64896 64797 65277 65264 ===
+R2# show bgp summary
+2000-01-07 00:17:26
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           890          353          00,05:06:18   2              2
+  10.0.23.2                65003           603          693          00,01:41:17   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:17:22] (65264i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 64660 64896 64797 65277 65264
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+
+=== B13 | prepend: 65147 64530 ===
+R2# show bgp summary
+2000-01-07 00:17:48
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           894          354          00,05:06:40   2              2
+  10.0.23.2                65003           604          694          00,01:41:39   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:17:46] (64530i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 65147 64530
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+
+=== B14 | prepend: 64773 64720 64588 65373 ===
+R2# show bgp summary
+2000-01-07 00:18:14
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           898          354          00,05:07:06   2              2
+  10.0.23.2                65003           605          695          00,01:42:05   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:18:12] (65373i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 64773 64720 64588 65373
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  1.553 ms  2.432 ms  2.338 ms
+
+=== B15 | prepend: 65290 65427 64935 ===
+R2# show bgp summary
+2000-01-07 00:18:49
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           902          355          00,05:07:41   2              2
+  10.0.23.2                65003           606          696          00,01:42:40   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:18:46] (64935i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 65290 65427 64935
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+
+=== B16 | prepend: 64642 64940 65102 65345 ===
+R2# show bgp summary
+2000-01-07 00:19:14
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           906          355          00,05:08:06   2              2
+  10.0.23.2                65003           607          697          00,01:43:05   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:19:12] (65345i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 64642 64940 65102 65345
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  2.408 ms  2.187 ms  2.092 ms
+
+=== B17 | prepend: 64697 65109 65008 ===
+R2# show bgp summary
+2000-01-07 00:19:47
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           910          356          00,05:08:39   2              2
+  10.0.23.2                65003           608          699          00,01:43:38   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:19:45] (65008i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 64697 65109 65008
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+
+=== B18 | prepend: 64882 64661 64932 64980 ===
+R2# show bgp summary
+2000-01-07 00:20:23
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           914          357          00,05:09:15   2              2
+  10.0.23.2                65003           609          700          00,01:44:14   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:20:21] (64980i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 64882 64661 64932 64980
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+
+=== B19 | prepend: 65276 65385 65021 65117 65100 ===
+R2# show bgp summary
+2000-01-07 00:21:05
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           918          357          00,05:09:57   2              2
+  10.0.23.2                65003           610          702          00,01:44:56   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:21:03] (65100i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 65276 65385 65021 65117 65100
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  1.009 ms  0.778 ms  0.684 ms
+
+=== B20 | prepend: 65305 64527 65049 65396 ===
+R2# show bgp summary
+2000-01-07 00:21:40
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 4/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           922          358          00,05:10:32   2              2
+  10.0.23.2                65003           612          703          00,01:45:31   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+203.0.113.0/24     via 10.0.12.1 on br12             [bgp65002 00:21:38] (65396i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65001 65305 64527 65049 65396
+    Next Hop:                10.0.12.1
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     0
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  1.810 ms  1.585 ms  1.489 ms

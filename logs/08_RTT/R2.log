@@ -1,0 +1,94 @@
+# Эксперимент NET25-004: фильтрация по AS-PATH против случайной подмены источника
+# Дата проведения: 08.12.2026, лабораторный стенд РГУ нефти и газа (НИУ) им. И.М. Губкина
+# Журнал очищен: убраны служебные сообщения %DNS-E-ERR, управляющие коды терминала,
+# недонабранные (автодополнение) и отклонённые CLI команды, хвост трассировки после 1-го хопа.
+# Вывод устройств не изменялся. Часы устройств не синхронизированы (NTP не настроен).
+# Устройство: R2 — Eltex ESR-15R (AS 65002), проверяющий маршрутизатор с фильтром AS-PATH
+# Группа: 08_RTT
+# RTT от R2 (источник 198.51.100.1, lo1) до 203.0.113.1: 100 ICMP-эхо, обход через R3 и прямой путь
+
+=== RTT-1: путь через R3 (искажение 65001 65146 отброшено фильтром) ===
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  0.961 ms  1.809 ms  1.711 ms
+R2# ping 203.0.113.1 packets 100 source ip 198.51.100.1
+PING 203.0.113.1 (203.0.113.1) from 198.51.100.1 : 56 bytes of data.
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!
+--- 203.0.113.1 ping statistics ---
+100 packets transmitted, 100 received, 0% packet loss, time 99104ms
+rtt min/avg/max/mdev = 0.824/0.892/1.009/0.046 ms
+
+=== RTT-2: путь через R3, повторный замер ===
+R2# show bgp summary
+2000-01-06 23:25:29
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           710          294          00,04:14:21   1              2
+  10.0.23.2                65003           499          576          00,00:49:20   2              2
+R2# show bgp ipv4 unicast 203.0.113.0/24
+203.0.113.0/24     via 10.0.23.2 on br23             [bgp65002 22:37:57] (65001i)
+    Administrative Distance: 170
+    Type:                    unicast
+    Origin:                  IGP
+    Aggregator:              --
+    AS path:                 65003 65001
+    Next Hop:                10.0.23.2
+    Output Label:            --
+    Input Label:             --
+    Local Preference:        100
+    MED:                     --
+    Cluster List:            --
+    Community:               --
+    EXT Community:           --
+    Weight:                  0
+    Valid, best, external
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  1.836 ms  1.607 ms  1.506 ms
+R2# ping 203.0.113.1 packets 100 source ip 198.51.100.1
+PING 203.0.113.1 (203.0.113.1) from 198.51.100.1 : 56 bytes of data.
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!
+--- 203.0.113.1 ping statistics ---
+100 packets transmitted, 100 received, 0% packet loss, time 99103ms
+rtt min/avg/max/mdev = 0.873/1.073/10.064/1.100 ms
+
+=== RTT-3, RTT-4: прямой путь через R1 (после K2, искажение снято) ===
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.12.1 (10.0.12.1)  1.650 ms * *
+R2# ping 203.0.113.1 packets 100 source ip 198.51.100.1
+PING 203.0.113.1 (203.0.113.1) from 198.51.100.1 : 56 bytes of data.
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!
+--- 203.0.113.1 ping statistics ---
+100 packets transmitted, 100 received, 0% packet loss, time 99101ms
+rtt min/avg/max/mdev = 0.784/1.148/24.636/2.490 ms
+R2# ping 203.0.113.1 packets 100 source ip 198.51.100.1
+PING 203.0.113.1 (203.0.113.1) from 198.51.100.1 : 56 bytes of data.
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!
+--- 203.0.113.1 ping statistics ---
+100 packets transmitted, 100 received, 0% packet loss, time 99097ms
+rtt min/avg/max/mdev = 0.747/0.833/0.869/0.037 ms

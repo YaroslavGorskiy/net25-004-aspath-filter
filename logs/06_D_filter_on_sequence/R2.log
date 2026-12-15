@@ -1,0 +1,567 @@
+# Эксперимент NET25-004: фильтрация по AS-PATH против случайной подмены источника
+# Дата проведения: 08.12.2026, лабораторный стенд РГУ нефти и газа (НИУ) им. И.М. Губкина
+# Журнал очищен: убраны служебные сообщения %DNS-E-ERR, управляющие коды терминала,
+# недонабранные (автодополнение) и отклонённые CLI команды, хвост трассировки после 1-го хопа.
+# Вывод устройств не изменялся. Часы устройств не синхронизированы (NTP не настроен).
+# Устройство: R2 — Eltex ESR-15R (AS 65002), проверяющий маршрутизатор с фильтром AS-PATH
+# Группа: 06_D_filter_on_sequence
+# Блок D: фильтр на R2 включён, искажение — последовательность номеров AS (20 повторов)
+
+=== D1 | prepend: 65099 65416 64960 65445 ===
+R2# show bgp summary
+2000-01-06 21:26:57
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           451          159          00,02:15:49   1              2
+  10.0.23.2                65003           275          316          00,02:15:48   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 65099 65416 ... i
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  0.930 ms  1.788 ms  1.683 ms
+
+=== D2 | prepend: 64890 64580 64570 65045 64723 ===
+R2# show bgp summary
+2000-01-06 23:11:22
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           681          278          00,04:00:14   1              2
+  10.0.23.2                65003           471          543          00,00:35:13   2              2
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 64890 64580 ... i
+
+=== D3 | prepend: 64643 65248 64849 64605 65384 ===
+R2# show bgp summary
+2000-01-06 21:29:33
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           457          161          00,02:18:25   1              2
+  10.0.23.2                65003           280          322          00,02:18:25   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 64643 65248 ... i
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  1.435 ms  1.215 ms  1.108 ms
+
+=== D4 | prepend: 64969 65310 ===
+R2# show bgp summary
+2000-01-06 21:31:59
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           467          164          00,02:20:51   1              2
+  10.0.23.2                65003           285          327          00,02:20:50   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 64969 65310 i
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  1.998 ms  1.684 ms  1.433 ms
+
+=== D5 | prepend: 65122 65243 65188 64671 ===
+R2# show bgp summary
+2000-01-06 21:33:15
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           472          166          00,02:22:07   1              2
+  10.0.23.2                65003           288          330          00,02:22:06   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 65122 65243 ... i
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+
+=== D6 | prepend: 64690 64541 ===
+R2# show bgp summary
+2000-01-06 21:34:13
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           476          167          00,02:23:05   1              2
+  10.0.23.2                65003           290          332          00,02:23:05   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 64690 64541 i
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+
+=== D7 | prepend: 64859 64733 65263 ===
+R2# show bgp summary
+2000-01-06 21:35:03
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           480          168          00,02:23:55   1              2
+  10.0.23.2                65003           291          334          00,02:23:54   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 64859 64733 65263 i
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  2.313 ms  2.081 ms  1.990 ms
+
+=== D8 | prepend: 65361 64704 64600 ===
+R2# show bgp summary
+2000-01-06 23:13:23
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           687          281          00,04:02:15   1              2
+  10.0.23.2                65003           475          547          00,00:37:14   2              2
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 65361 64704 64600 i
+
+=== D9 | prepend: 64543 64933 64773 ===
+R2# show bgp summary
+2000-01-06 21:36:55
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           489          170          00,02:25:47   1              2
+  10.0.23.2                65003           295          338          00,02:25:47   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 64543 64933 64773 i
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+
+=== D10 | prepend: 64518 65479 64789 ===
+R2# show bgp summary
+2000-01-06 21:37:39
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           493          171          00,02:26:31   1              2
+  10.0.23.2                65003           296          340          00,02:26:30   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 64518 65479 64789 i
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  2.091 ms  1.795 ms  1.679 ms
+
+=== D11 | prepend: 65459 64931 64847 64817 ===
+R2# show bgp summary
+2000-01-06 21:38:48
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           498          172          00,02:27:39   1              2
+  10.0.23.2                65003           299          342          00,02:27:39   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 65459 64931 ... i
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+
+=== D12 | prepend: 64660 64896 64797 65277 65264 ===
+R2# show bgp summary
+2000-01-06 23:14:43
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           692          282          00,04:03:35   1              2
+  10.0.23.2                65003           478          550          00,00:38:34   2              2
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 64660 64896 ... i
+
+=== D13 | prepend: 65147 64530 ===
+R2# show bgp summary
+2000-01-06 21:40:27
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           503          174          00,02:29:19   1              2
+  10.0.23.2                65003           302          346          00,02:29:18   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 65147 64530 i
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  0.675 ms  1.519 ms  1.415 ms
+
+=== D14 | prepend: 64773 64720 64588 65373 ===
+R2# show bgp summary
+2000-01-06 21:41:19
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           507          175          00,02:30:11   1              2
+  10.0.23.2                65003           304          348          00,02:30:10   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 64773 64720 ... i
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+
+=== D15 | prepend: 65290 65427 64935 ===
+R2# show bgp summary
+2000-01-06 21:42:14
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           512          176          00,02:31:06   1              2
+  10.0.23.2                65003           306          350          00,02:31:05   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 65290 65427 64935 i
+R2# traceroute 203.0.113.1
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  1.756 ms  1.532 ms  1.423 ms
+
+=== D16 | prepend: 64642 64940 65102 65345 ===
+R2# show bgp summary
+2000-01-06 21:43:14
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           517          177          00,02:32:06   1              2
+  10.0.23.2                65003           308          353          00,02:32:05   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 64642 64940 ... i
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  1.741 ms  1.403 ms  1.295 ms
+
+=== D17 | prepend: 64697 65109 65008 ===
+R2# show bgp summary
+2000-01-06 21:44:06
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           522          178          00,02:32:58   1              2
+  10.0.23.2                65003           309          355          00,02:32:57   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 64697 65109 65008 i
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+
+=== D18 | prepend: 64882 64661 64932 64980 ===
+R2# show bgp summary
+2000-01-06 21:44:58
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           526          180          00,02:33:50   1              2
+  10.0.23.2                65003           311          357          00,02:33:49   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 64882 64661 ... i
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  2.120 ms  1.799 ms  1.684 ms
+
+=== D19 | prepend: 65276 65385 65021 65117 65100 ===
+R2# show bgp summary
+2000-01-06 21:45:54
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           530          181          00,02:34:46   1              2
+  10.0.23.2                65003           313          359          00,02:34:45   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 65276 65385 ... i
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  2.110 ms  1.887 ms  1.780 ms
+
+=== D20 | prepend: 65305 64527 65049 65396 ===
+R2# show bgp summary
+2000-01-06 21:46:55
+  BGP router identifier 2.2.2.2, local AS number 65002
+  BGP activity 3/2 prefixes
+  Neighbor                 AS              MsgRcvd      MsgSent      Up/Down      St/PfxRcd      Adj-RIB-In
+                                                                     (d,h:m:s)
+  ----------------------   -------------   ----------   ----------   ----------   ------------   -------------
+  10.0.12.1                65001           535          182          00,02:35:47   1              2
+  10.0.23.2                65003           315          361          00,02:35:46   2              2
+R2# show bgp ipv4 unicast
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 192.0.2.0/24         10.0.23.2            --      100         0      65003 i
+*  u 192.0.2.0/24         10.0.12.1            --      100         0      65001 65003 i
+*> u 203.0.113.0/24       10.0.23.2            --      100         0      65003 65001 i
+R2# show bgp ipv4 unicast neighbor 10.0.12.1 rejected-routes
+Status codes: u - unicast, b - broadcast, m - multicast, a - anycast
+              * - valid, > - best
+Origin codes: i - IGP, e - EGP, ? - incomplete
+
+     Network              Next Hop             Metric  LocPrf      Weight Path
+*> u 203.0.113.0/24       10.0.12.1            0       100         0      65001 65305 64527 ... i
+R2# traceroute 203.0.113.1
+traceroute to 203.0.113.1 (203.0.113.1), 30 hops max, 60 byte packets
+ 1  10.0.23.2 (10.0.23.2)  2.381 ms  2.158 ms  2.007 ms
